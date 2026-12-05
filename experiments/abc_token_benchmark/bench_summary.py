@@ -55,16 +55,16 @@ def format_report(rows):
                          f"{r['elapsed_seconds']:.1f} | {cloud} | {local} | {r['cloud_turns']} | "
                          f"{r['manual_interventions']} | {r['llm_polling_wakeups']} |")
     lines.extend(["", "## Cloud token comparisons", ""])
-    for mode in ("B", "C"):
+    for left_mode, mode in (("A", "B"), ("A", "C"), ("B", "C")):
         pairs = []
         for case in CASES:
-            a, b = rows.get((case, "A")), rows.get((case, mode))
+            a, b = rows.get((case, left_mode)), rows.get((case, mode))
             if a is not None and b is not None and a["outcome"] == b["outcome"] == "succeeded" and a["cloud_tokens_source"] != "unavailable" and b["cloud_tokens_source"] != "unavailable":
                 pairs.append((a["cloud_input_tokens"] + a["cloud_output_tokens"],
                               b["cloud_input_tokens"] + b["cloud_output_tokens"],
                               a["elapsed_seconds"], b["elapsed_seconds"]))
         if not pairs:
-            lines.append(f"- A vs {mode}: **UNKNOWN**; no paired successful tasks with measured cloud tokens.")
+            lines.append(f"- {left_mode} vs {mode}: **UNKNOWN**; no paired successful tasks with measured cloud tokens.")
             continue
         base = sum(x[0] for x in pairs)
         other = sum(x[1] for x in pairs)
@@ -72,7 +72,7 @@ def format_report(rows):
         fraction = 100.0 * delta / base if base else 0.0
         ta = sum(x[2] for x in pairs) / len(pairs)
         tb = sum(x[3] for x in pairs) / len(pairs)
-        lines.append(f"- A vs {mode}: {delta:+,} cloud tokens ({fraction:+.1f}%) over {len(pairs)}/3 measured pairs; mean latency {ta:.1f}s vs {tb:.1f}s.")
+        lines.append(f"- {left_mode} vs {mode}: {delta:+,} cloud tokens ({fraction:+.1f}%) over {len(pairs)}/3 measured pairs; mean latency {ta:.1f}s vs {tb:.1f}s.")
     lines.extend(["", "UNKNOWN is not zero. Cloud tokens include all supervisor/worker/retry usage if and only if telemetry is available.",
                   "Small fixture results are preliminary and do not establish production-level savings.", ""])
     return "\n".join(lines)
