@@ -1,0 +1,22 @@
+{
+  "task_id": "LAB-HERDR-001",
+  "objective": "Fix the intentionally broken CBDS outcome counter via a separate Herdr-managed AGY-Rohit worker, with bounded Granite 4.2 3B diagnostic assistance.",
+  "allowed_paths": [
+    "experiments/herdr_granite_worker_demo/outcome_counter.py"
+  ],
+  "constraints": [
+    "Do not edit tests, schemas, production code, other repositories, or the default branch.",
+    "Create a separate worker branch/worktree; never force-push or auto-merge.",
+    "Granite recommendations are advisory; Python tests and CBDS events are authoritative.",
+    "Never poll a worker transcript using an LLM."
+  ],
+  "acceptance": [
+    "Normalize mixed-case, space-padded outcome strings to canonical values.",
+    "Reject unsupported statuses and non-string entries using ValueError.",
+    "Preserve all three count keys, with exact counts.",
+    "The provided five unittest cases pass and work remains isolated for owner review."
+  ],
+  "verification": [
+    "python3 -m unittest discover -s experiments/herdr_granite_worker_demo -p 'test_*.py' -v"
+  ]
+}
